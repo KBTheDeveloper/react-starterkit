@@ -13,6 +13,10 @@ import useHeader from "./model/useHeader";
 const HeaderComponent: FC = () => {
   const { navigate, handleLogout, user } = useHeader();
 
+  const userName = user?.name
+    .split(" ")
+    .map((name) => name.charAt(0).toUpperCase());
+
   return (
     <Header
       style={{
@@ -30,7 +34,7 @@ const HeaderComponent: FC = () => {
           <>
             <NotificationBell />
             <Avatar size="large">
-              <span style={{ color: "white" }}>{user.name}</span>{" "}
+              <span style={{ color: "white" }}>{userName}</span>
             </Avatar>
             <Button type="primary" onClick={handleLogout}>
               {t("logout")}
