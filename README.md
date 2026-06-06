@@ -348,6 +348,11 @@ MIT
 
 ---
 
+## 📜 Third‑Party Licenses
+This project uses open‑source libraries, each distributed under its own license:
+React, Ant Design, Tailwind CSS, Express, Sequelize, BullMQ, etc.
+See the `package.json` files in each app/package for the full list of dependencies.
+
 ## 🙏 Acknowledgements
 
 - [Vite](https://vitejs.dev) + [Ant Design](https://ant.design) + [Tailwind CSS](https://tailwindcss.com)
