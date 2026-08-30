@@ -10,8 +10,8 @@
 [![Sequelize](https://img.shields.io/badge/Sequelize-6.x-52B0E7)](https://sequelize.org)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1)](https://postgresql.org)
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D)](https://redis.io)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6)](https://typescriptlang.org)
-[![Jest](https://img.shields.io/badge/Jest-29.x-C21325)](https://jestjs.io)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.x%20%2F%206.x-3178C6)](https://typescriptlang.org)
+[![Jest](https://img.shields.io/badge/Jest-30.x-C21325)](https://jestjs.io)
 [![Sentry](https://img.shields.io/badge/Sentry-7.x-362D59)](https://sentry.io)
 
 **A production‑ready monorepo starter kit** combining modern frontend and backend technologies with **Feature‑Sliced Design**, **Effector** state management, **TanStack Query** for server state, **Turborepo** for blazing‑fast builds, and optional background jobs with BullMQ.
@@ -24,7 +24,6 @@
 - **Backend** – Express + Sequelize + PostgreSQL (SQLite optional for development).  
   Includes **Redis + BullMQ** for background jobs and **Nodemailer** for email sending.
 - **Frontend (Shell)** – Vite + React 18 + Ant Design 5 + Tailwind CSS + TypeScript.
-- **Remote Microfrontend** – Module Federation (`vite-plugin-federation`).
 - **Authentication** – JWT stored in **httpOnly cookies** (secure, XSS‑safe).  
   Login, register, logout, delete account, reCAPTCHA on registration.
 - **Real‑time** – Socket.io for live notifications / chat (with Redis adapter for scaling).
@@ -47,21 +46,20 @@
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                         Turborepo + pnpm workspaces                          │
-│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐   ┌──────┐│
-│  │   apps/backend   │  │  apps/frontend   │  │   apps/remote    │   │Redis ││
-│  │  Express + Seq   │  │   Vite + React   │  │  MFE (UserTable) │   │Queue ││
-│  │   + PostgreSQL   │  │   (FSD + Effector│  │                  │◄──│Store ││
-│  └────────┬─────────┘  │   + TanStack Q)  │  └────────┬─────────┘   └──────┘│
-│           │            └────────┬─────────┘           │                     │
-│           │  httpOnly cookie    │  Module Federation  │                     │
-│           │    (JWT)            │  (dynamic import)   │                     │
-│           ▼                     ▼                     ▼                     │
-│     PostgreSQL (Docker)     Shell (port 5173)    Remote (5174)              │
+│  ┌──────────────────┐  ┌──────────────────┐   ┌──────┐                       │
+│  │   apps/backend   │  │  apps/frontend   │   │Redis │                       │
+│  │  Express + Seq   │  │   Vite + React   │   │Queue │                       │
+│  │   + PostgreSQL   │  │   (FSD + Effector│   │Store │                       │
+│  └────────┬─────────┘  │   + TanStack Q)  │◄──┘       │                       │
+│           │            └────────┬─────────┘           │                       │
+│           │  httpOnly cookie    │                     │                       │
+│           │    (JWT)            │                     │                       │
+│           ▼                     ▼                     ▼                       │
+│     PostgreSQL (Docker)     Shell (port 5173)    Redis (port 6379)           │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - Backend API (`/api`) serves REST endpoints, sets httpOnly JWT cookie.
-- Shell loads remote MFE at runtime via Module Federation.
 - Nginx reverse proxy unifies all services on port 80 in production.
 - BullMQ + Redis handles background jobs (email, file processing).
 
@@ -83,17 +81,15 @@ monorepo/
 │   │   │   └── queues/    # BullMQ queue setup & workers
 │   │   ├── Dockerfile
 │   │   └── package.json
-│   ├── frontend/          # Shell (FSD + Effector + TanStack Query)
-│   │   ├── src/
-│   │   │   ├── app/
-│   │   │   ├── pages/
-│   │   │   ├── features/  # auth, user, upload, notifications, email
-│   │   │   ├── entities/
-│   │   │   └── shared/
-│   │   ├── Dockerfile
-│   │   └── package.json
-│   └── remote/            # Microfrontend (UserTable)
-├── packages/               # (optional) shared libraries
+│   └── frontend/          # Shell (FSD + Effector + TanStack Query)
+│       ├── src/
+│       │   ├── app/
+│       │   ├── pages/
+│       │   ├── features/  # auth, user, upload, notifications, email
+│       │   ├── entities/
+│       │   └── shared/
+│       ├── Dockerfile
+│       └── package.json
 ├── nginx/
 │   └── default.conf
 ├── docker-compose.yml
@@ -174,13 +170,12 @@ VITE_API_URL=http://localhost:5000
 ### 3. Run in Development Mode
 
 ```bash
-# Starts all three apps in parallel (backend, shell, remote, plus Redis if local)
+# Starts all apps in parallel (backend, shell, plus Redis if local)
 pnpm dev
 ```
 
 - Backend API: `http://localhost:5000`
 - Frontend Shell: `http://localhost:5173`
-- Remote MFE: `http://localhost:5174`
 - Redis: `redis://localhost:6379`
 
 > **Note:** For Redis, either run `docker-compose up redis` or have a local Redis instance.
@@ -204,7 +199,7 @@ Access the full application at `http://localhost`. Services include:
 - PostgreSQL (port 5432)
 - Redis (port 6379)
 - Backend API (internal)
-- Frontend Shell + Remote MFE (via Nginx)
+- Frontend Shell (via Nginx)
 
 ---
 
@@ -234,7 +229,9 @@ Access the full application at `http://localhost`. Services include:
 - **AWS S3 + CloudFront** – File uploads with CDN.
 - **Socket.io** – Real‑time notifications (with Redis adapter for scaling).
 - **Sentry** – Error tracking and performance monitoring.
-- **Helmet + Compression + Rate limiting** – Security & performance.
+- **Helmet + Rate limiting** – Security & abuse protection.
+- **Input validation** – `zod` schemas + `validate` middleware on all auth/user routes.
+- **Role-based access** – `requireAdmin` guards `POST /api/users`; users have `role` (`user`/`admin`).
 - **TypeScript** – Full type safety.
 
 ### Frontend Shell (Feature‑Sliced Design)
@@ -282,9 +279,8 @@ Access the full application at `http://localhost`. Services include:
 
 ### Testing
 
-- **Jest** + `ts-jest` – Unit and integration tests (backend & frontend).
-- **Testing Library** – React component testing.
-- **Supertest** – API endpoint testing.
+- **Backend** – Jest + `@swc/jest` (ESM) + Supertest for API integration tests.
+- **Frontend** – Jest + Testing Library + jsdom (test setup scaffolded; component tests to be added).
 - Run `pnpm test` at root.
 
 ### Error Tracking & Performance
@@ -303,7 +299,7 @@ Access the full application at `http://localhost`. Services include:
 | POST   | `/api/auth/logout`   | Clears cookie                        | No           |
 | GET    | `/api/auth/me`       | Get current user                     | Yes (cookie) |
 | GET    | `/api/users`         | Get all users                        | Yes          |
-| POST   | `/api/users`         | Create user                          | Yes          |
+| POST   | `/api/users`         | Create user                          | Admin        |
 | DELETE | `/api/users/:id`     | Delete user (self only)              | Yes          |
 | POST   | `/api/files/upload`  | Upload file to S3                    | Yes          |
 | GET    | `/api/files`         | List user's files (metadata)         | Yes          |
@@ -351,7 +347,6 @@ MIT
 ## 🙏 Acknowledgements
 
 - [Vite](https://vitejs.dev) + [Ant Design](https://ant.design) + [Tailwind CSS](https://tailwindcss.com)
-- [Module Federation](https://github.com/originjs/vite-plugin-federation)
 - [Effector](https://effector.dev) + [TanStack Query](https://tanstack.com/query)
 - [Turborepo](https://turbo.build) + [pnpm](https://pnpm.io)
 - [BullMQ](https://bullmq.io/) + [Redis](https://redis.io)
