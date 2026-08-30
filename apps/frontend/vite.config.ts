@@ -1,27 +1,10 @@
 import path from "path";
 
-import federation from "@originjs/vite-plugin-federation";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [
-    react(),
-    federation({
-      name: "shell",
-      remotes: {
-        remote: "http://localhost/remote/assets/remoteEntry.js",
-      },
-      shared: [
-        "react",
-        "react-dom",
-        "antd",
-        "axios",
-        "i18next",
-        "react-i18next",
-      ],
-    }),
-  ],
+  plugins: [react()],
   resolve: {
     alias: {
       "@app": path.resolve(__dirname, "src/app"),
@@ -38,7 +21,6 @@ export default defineConfig({
   },
   build: {
     target: "esnext",
-    minify: false,
     cssCodeSplit: false,
   },
 });

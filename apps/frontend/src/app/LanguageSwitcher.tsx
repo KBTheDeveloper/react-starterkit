@@ -15,7 +15,7 @@ const LanguageSwitcher = () => {
 
   return (
     <Select
-      defaultValue={i18n.language}
+      value={i18n.language}
       onChange={handleChange}
       style={{ width: 120 }}
       options={languages.map((lang) => ({

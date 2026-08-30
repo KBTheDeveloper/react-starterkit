@@ -2,6 +2,7 @@ import { onCLS, onFCP, onLCP, onTTFB, onINP, Metric } from "web-vitals";
 
 // Report to console (development only)
 const sendToConsole = (metric: Metric) => {
+  // eslint-disable-next-line no-console
   console.log(
     `[Web Vitals] ${metric.name}: ${metric.value} (${metric.rating})`
   );

@@ -4,7 +4,7 @@ import DeleteUser from "@features/user/ui/deleteUser";
 
 import { User } from "..";
 
-const columns: ColumnProps[] = [
+const columns: ColumnProps<User>[] = [
   { title: "id", dataIndex: "id", key: "id" },
   { title: "name", dataIndex: "name", key: "name" },
   { title: "email", dataIndex: "email", key: "email" },

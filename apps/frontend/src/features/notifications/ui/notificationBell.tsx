@@ -1,12 +1,15 @@
 import { BellOutlined } from "@ant-design/icons";
-import { Badge, Dropdown, Button } from "antd";
+import { Badge, Dropdown, Button, type MenuProps } from "antd";
 import { useUnit } from "effector-react";
 
 import { $notifications } from "../model/notificationModel";
 
 const NotificationBell = () => {
   const notifications = useUnit($notifications);
-  const menuItems = notifications.map((msg, idx) => ({ key: idx, label: msg }));
+  const menuItems: MenuProps["items"] = notifications.map((msg, idx) => ({
+    key: idx,
+    label: `${msg.from}: ${msg.text}`,
+  }));
 
   return (
     <Dropdown

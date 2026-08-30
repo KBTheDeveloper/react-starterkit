@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import * as Sentry from "@sentry/react";
 import { reactRouterV7BrowserTracingIntegration as BrowserIntegration } from "@sentry/react";
 import {
-  createBrowserRouter,
   createRoutesFromChildren,
   matchRoutes,
   useLocation,
@@ -25,13 +24,12 @@ export default () => {
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.MODE,
     integrations: [
-      new BrowserIntegration({
-        createBrowserRouter,
-        createRoutesFromChildren,
-        matchRoutes,
+      BrowserIntegration({
+        useEffect,
         useLocation,
         useNavigationType,
-        useEffect,
+        createRoutesFromChildren,
+        matchRoutes,
       }),
     ],
     tracesSampleRate: 1.0,
