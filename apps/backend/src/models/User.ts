@@ -7,9 +7,10 @@ interface UserAttributes {
   name: string;
   email: string;
   password: string;
+  role: "user" | "admin";
 }
 
-interface UserCreationAttributes extends Optional<UserAttributes, "id"> {}
+interface UserCreationAttributes extends Optional<UserAttributes, "id" | "role"> {}
 
 export class User
   extends Model<UserAttributes, UserCreationAttributes>
@@ -22,6 +23,8 @@ export class User
   declare email: string;
 
   declare password: string;
+
+  declare role: "user" | "admin";
 
   declare readonly createdAt: Date;
 
@@ -52,6 +55,14 @@ User.init(
     password: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+    role: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: "user",
+      validate: {
+        isIn: [["user", "admin"]],
+      },
     },
   },
   {

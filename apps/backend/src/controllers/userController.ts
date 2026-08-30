@@ -3,19 +3,34 @@ import db from "../models/index.js";
 
 const { User } = db;
 
+const publicUserAttributes = { exclude: ["password"] };
+
 export const getUsers = async (req: Request, res: Response) => {
   try {
-    const users = await User.findAll();
+    const users = await User.findAll({
+      attributes: publicUserAttributes,
+    });
     res.json(users);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Failed to fetch users" });
   }
 };
 
 export const createUser = async (req: Request, res: Response) => {
   try {
-    const user = await User.create(req.body);
-    res.status(201).json(user);
+    const { name, email, password, role } = req.body;
+    const user = await User.create({
+      name,
+      email,
+      password,
+      ...(role ? { role } : {}),
+    });
+    res.status(201).json({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    });
   } catch (error: any) {
     res.status(400).json({ error: error.message });
   }

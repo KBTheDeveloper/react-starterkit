@@ -38,7 +38,7 @@ const verifyCaptcha = async (token: string): Promise<boolean> => {
         response: token,
       }),
     });
-    const data: any = response.json();
+    const data: any = await response.json();
 
     return data.success === true;
   } catch (error) {
@@ -76,8 +76,8 @@ export const register = async (req: Request, res: Response) => {
     });
 
     res.status(201).json({ id: user.id, name: user.name, email: user.email });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch (error) {
+    res.status(500).json({ error: "Registration failed" });
   }
 };
 
@@ -102,8 +102,8 @@ export const login = async (req: Request, res: Response) => {
       name,
       email: _email,
     });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
+  } catch (error) {
+    res.status(500).json({ error: "Login failed" });
   }
 };
 

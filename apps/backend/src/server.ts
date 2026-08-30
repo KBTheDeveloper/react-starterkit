@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
 import app from "./app.js";
 import db from "./models/index.js";
+import { checkEnv } from "./config/env.js";
 import "./queues/initQueue.js";
 
 dotenv.config();
@@ -12,6 +13,8 @@ const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
+    checkEnv();
+
     await db.sequelize.authenticate();
     console.log("Database connected");
     await db.sequelize.sync({ alter: true });
