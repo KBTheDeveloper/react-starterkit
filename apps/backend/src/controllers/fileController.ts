@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { uploadToS3 } from "../services/s3Storage.js";
+import { uploadToS3, deleteFromS3 } from "../services/s3Storage.js";
 import db from "../models/index.js";
 
 const { File } = db;
@@ -63,13 +63,7 @@ export const deleteFile = async (
       return res.status(404).json({ error: "File not found" });
     }
     // Delete from S3
-    const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
-    const s3 = new (await import("@aws-sdk/client-s3")).S3Client({
-      region: file.region,
-    });
-    await s3.send(
-      new DeleteObjectCommand({ Bucket: file.bucket, Key: file.key })
-    );
+    await deleteFromS3(file.bucket, file.key);
     // Delete DB record
     await file.destroy();
     res.json({ message: "File deleted" });

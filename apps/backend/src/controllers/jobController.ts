@@ -17,7 +17,10 @@ export const scheduleEmail = async (req: Request, res: Response) => {
   res.json({ jobId: job.id, message: "Email scheduled" });
 };
 
-export const getJobStatus = async (req: Request, res: Response) => {
+export const getJobStatus = async (
+  req: Request<{ id: string }>,
+  res: Response
+) => {
   const { id } = req.params;
   const job = await emailQueue.getJob(id);
   if (!job) return res.status(404).json({ error: "Job not found" });
